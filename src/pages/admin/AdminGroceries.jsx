@@ -435,7 +435,7 @@ export default function AdminGroceries() {
                     bottom: 24px;
                     right: 24px;
                     background: #10b981;
-                    color: var(--text-color);
+                    color: #ffffff;
                     padding: 12px 24px;
                     border-radius: 12px;
                     font-weight: 700;

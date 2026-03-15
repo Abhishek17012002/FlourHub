@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { useCart } from '../../contexts/CartContext'
+import { useToast } from '../../contexts/ToastContext'
 import MerchantSidebar from '../../components/MerchantSidebar'
 import DashboardHeader from '../../components/DashboardHeader'
 import CartDrawer from '../../components/CartDrawer'
@@ -12,14 +13,10 @@ export default function MerchantShop() {
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
     const [cartOpen, setCartOpen] = useState(false)
-    const [toast, setToast] = useState(null)
+    const { showToast } = useToast()
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const { addToCart, items, itemCount } = useCart()
 
-    const showToast = (msg, type = 'success') => {
-        setToast({ msg, type })
-        setTimeout(() => setToast(null), 2500)
-    }
 
     const fetchProducts = useCallback(async () => {
         setLoading(true)
@@ -182,11 +179,6 @@ export default function MerchantShop() {
                     </div>
                 )}
 
-                {toast && (
-                    <div className={`page-toast ${toast.type === 'error' ? 'page-toast--error' : ''}`}>
-                        {toast.type !== 'error' ? '✅' : '❌'} {toast.msg}
-                    </div>
-                )}
             </main>
 
             {cartOpen && (

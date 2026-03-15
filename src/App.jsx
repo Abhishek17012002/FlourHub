@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { CartProvider } from './contexts/CartContext'
+import { ToastProvider } from './contexts/ToastContext'
 import ProtectedRoute from './components/ProtectedRoute'
 
 // Auth/Public pages (eager)
@@ -23,6 +24,7 @@ const MerchantGroceries = lazy(() => import('./pages/merchant/MerchantGroceries'
 const MerchantOrders = lazy(() => import('./pages/merchant/MerchantOrders'))
 const MerchantProfile = lazy(() => import('./pages/merchant/MerchantProfile'))
 const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'))
+const Checkout = lazy(() => import('./pages/merchant/Checkout'))
 
 const PageLoader = () => (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#0a0a0f' }}>
@@ -161,6 +163,14 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/dashboard/merchant/checkout"
+          element={
+            <ProtectedRoute allowedRole="merchant">
+              <Checkout />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -182,7 +192,9 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
-          <AppRoutes />
+          <ToastProvider>
+            <AppRoutes />
+          </ToastProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>

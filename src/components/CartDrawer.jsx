@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useCart } from '../contexts/CartContext'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabaseClient'
@@ -7,38 +8,15 @@ import '../styles/products.css'
 export default function CartDrawer({ onClose, onOrderPlaced }) {
     const { items, updateQty, removeFromCart, clearCart, totalAmount, itemCount } = useCart()
     const { merchantProfile } = useAuth()
-    const [placing, setPlacing] = useState(false)
     const [error, setError] = useState('')
 
-    const handlePlaceOrder = async () => {
+    const navigate = useNavigate()
+
+    const handleCheckout = () => {
         if (!merchantProfile?.id) { setError('Merchant profile not found'); return }
         if (items.length === 0) { setError('Your cart is empty'); return }
-
-        setPlacing(true)
-        setError('')
-
-        try {
-            const orderItems = items.map(i => ({
-                product_id: i.product_id,
-                grocery_variant_id: i.grocery_variant_id,
-                quantity_kg: i.quantity_kg,
-                unit_price: i.unit_price,
-            }))
-
-            const { data, error: rpcErr } = await supabase.rpc('place_order', {
-                p_merchant_id: merchantProfile.id,
-                p_items: orderItems,
-            })
-
-            if (rpcErr) throw new Error(rpcErr.message)
-
-            clearCart()
-            onOrderPlaced(data)
-        } catch (err) {
-            setError(err.message || 'Failed to place order. Please try again.')
-        } finally {
-            setPlacing(false)
-        }
+        onClose()
+        navigate('/dashboard/merchant/checkout')
     }
 
     return (
@@ -171,14 +149,9 @@ export default function CartDrawer({ onClose, onOrderPlaced }) {
                             <div className="cart-footer-actions">
                                 <button
                                     className="checkout-btn"
-                                    onClick={handlePlaceOrder}
-                                    disabled={placing}
+                                    onClick={handleCheckout}
                                 >
-                                    {placing ? (
-                                        <><span className="premium-spinner" /> Processing...</>
-                                    ) : (
-                                        <>Place Order • ₹{totalAmount.toLocaleString('en-IN')}</>
-                                    )}
+                                    Proceed to Checkout • ₹{totalAmount.toLocaleString('en-IN')}
                                 </button>
                                 <button className="clear-cart-link" onClick={() => { clearCart(); onClose() }}>
                                     Clear Cart

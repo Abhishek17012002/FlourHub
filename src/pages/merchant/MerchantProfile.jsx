@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../contexts/AuthContext'
+import { useToast } from '../../contexts/ToastContext'
 import MerchantSidebar from '../../components/MerchantSidebar'
 import DashboardHeader from '../../components/DashboardHeader'
 import PINKeypad from '../../components/PINKeypad'
@@ -20,7 +21,7 @@ export default function MerchantProfile() {
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [locating, setLocating] = useState(false)
-    const [toast, setToast] = useState(null)
+    const { showToast } = useToast()
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
     // Form State
@@ -84,10 +85,6 @@ export default function MerchantProfile() {
         fetchProfileData()
     }, [user, merchantProfile])
 
-    const showToast = (message, type = 'success') => {
-        setToast({ message, type })
-        setTimeout(() => setToast(null), 3000)
-    }
 
     // --- Profile Editing Logic ---
     const updateField = (field, value) => {
@@ -542,20 +539,7 @@ export default function MerchantProfile() {
                 </div>
             </main>
 
-            {/* Simple Toast Overlay */}
-            {toast && (
-                <div style={{
-                    position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
-                    background: toast.type === 'error' ? '#ef4444' : '#10b981',
-                    color: '#fff', padding: '12px 24px', borderRadius: '8px',
-                    display: 'flex', alignItems: 'center', gap: '8px',
-                    boxShadow: '0 10px 25px rgba(0,0,0,0.5)', zIndex: 1000,
-                    animation: 'slideUp 0.3s ease-out'
-                }}>
-                    {toast.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle size={18} />}
-                    {toast.message}
-                </div>
-            )}
+
         </div>
     )
 }

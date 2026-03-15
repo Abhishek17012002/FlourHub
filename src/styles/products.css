@@ -830,7 +830,8 @@
 
 .product-add-btn--disabled {
     background: var(--card-bg);
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--text-color);
+    opacity: 0.3;
     cursor: not-allowed;
 }
 
@@ -892,7 +893,7 @@
 
 .cart-drawer-header {
     padding: 1.75rem 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1041,7 +1042,7 @@
 
 .new-cart-item:hover {
     background: var(--card-bg);
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: var(--border-color);
 }
 
 .item-main {
@@ -1104,7 +1105,8 @@
 
 .stock-alert {
     font-size: 0.72rem;
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--text-color);
+    opacity: 0.3;
 }
 
 .item-delete-btn {
@@ -1267,7 +1269,8 @@
 .clear-cart-link {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--text-color);
+    opacity: 0.3;
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
@@ -1308,7 +1311,7 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 20px;
     padding: 0.35rem 0.85rem;
@@ -1413,7 +1416,7 @@
 }
 
 .order-card:hover {
-    border-color: rgba(255, 255, 255, 0.14);
+    border-color: var(--border-color);
 }
 
 .order-card--cancelled {
@@ -1488,7 +1491,8 @@
 
 .chevron {
     transition: transform 0.2s;
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--text-color);
+    opacity: 0.3;
     flex-shrink: 0;
 }
 
@@ -1498,7 +1502,7 @@
 
 .order-card-body {
     padding: 0 1.25rem 1.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--border-color);
     margin-top: 0;
 }
 
@@ -1561,7 +1565,7 @@
     padding: 0.75rem 0 0;
     font-size: 0.9rem;
     color: var(--text-color);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--border-color);
     margin-top: 0.75rem;
 }
 
@@ -1590,7 +1594,7 @@
 /* Merchant info grid */
 .merchant-info-grid {
     background: var(--card-bg);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     overflow: hidden;
 }
@@ -1617,7 +1621,8 @@
 
 .merchant-info-value {
     font-size: 0.83rem;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--text-color);
+    opacity: 0.85;
     font-weight: 500;
     word-break: break-word;
 }
@@ -1647,7 +1652,7 @@
     gap: 0.35rem;
     padding: 0.38rem 0.85rem;
     background: var(--card-bg);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     color: var(--text-color);
     font-size: 0.75rem;
@@ -1658,7 +1663,7 @@
 
 .print-order-btn:hover {
     background: var(--card-bg);
-    border-color: rgba(255, 255, 255, 0.22);
+    border-color: var(--border-color);
     color: var(--text-color);
 }
 
@@ -1789,7 +1794,8 @@
     gap: 0.3rem;
     flex: 1;
     font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.3);
+    color: var(--text-color);
+    opacity: 0.3;
     font-weight: 500;
     position: relative;
     text-transform: capitalize;
@@ -1835,12 +1841,13 @@
 
 /* Disabled steps (future steps not yet reached) */
 .timeline-step.disabled {
-    color: rgba(255, 255, 255, 0.22);
+    color: var(--text-color);
+    opacity: 0.4;
 }
 
 .timeline-step.disabled .timeline-dot {
     background: var(--card-bg);
-    border-color: rgba(255, 255, 255, 0.14);
+    border-color: var(--border-color);
 }
 
 /* When cancelled — suppress gold connector lines on disabled steps */
@@ -1877,14 +1884,14 @@
     bottom: 1.5rem;
     right: 1.5rem;
     z-index: 2000;
-    background: rgba(20, 20, 30, 0.95);
+    background: var(--card-bg);
     border: 1px solid rgba(34, 197, 94, 0.3);
     padding: 0.75rem 1.25rem;
     border-radius: 12px;
     font-size: 0.875rem;
     color: var(--text-color);
     backdrop-filter: blur(8px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
     animation: toast-in 0.3s ease;
     max-width: 320px;
 }
@@ -1919,7 +1926,7 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--card-bg);
     border: 1px solid var(--border-color);
     border-radius: 14px;
     padding: 1rem 1.25rem;

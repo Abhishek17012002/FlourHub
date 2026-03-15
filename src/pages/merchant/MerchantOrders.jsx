@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../contexts/AuthContext'
+import { useToast } from '../../contexts/ToastContext'
 import MerchantSidebar from '../../components/MerchantSidebar'
 import DashboardHeader from '../../components/DashboardHeader'
 import '../../styles/dashboard.css'
@@ -21,13 +22,9 @@ export default function MerchantOrders() {
     const [filter, setFilter] = useState('all')
     const [expanded, setExpanded] = useState(null)
     const [cancelling, setCancelling] = useState(null)
-    const [toast, setToast] = useState(null)
+    const { showToast } = useToast()
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
-    const showToast = (msg, type = 'success') => {
-        setToast({ msg, type })
-        setTimeout(() => setToast(null), 3000)
-    }
 
     const fetchOrders = useCallback(async () => {
         if (!merchantProfile?.id) return
@@ -258,11 +255,7 @@ export default function MerchantOrders() {
                     </div>
                 )}
 
-                {toast && (
-                    <div className={`page-toast ${toast.type === 'error' ? 'page-toast--error' : ''}`}>
-                        {toast.type !== 'error' ? '✅' : '❌'} {toast.msg}
-                    </div>
-                )}
+
             </main>
         </div>
     )
