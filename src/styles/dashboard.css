@@ -12,23 +12,21 @@
 /* ---- Sidebar ---- */
 :root {
     --sidebar-width: 260px;
-    --sidebar-glass-bg: rgba(255, 255, 255, 0.7);
-    --sidebar-shadow: 10px 0 30px rgba(0, 0, 0, 0.05);
+    --sidebar-glass-bg: var(--nav-bg);
+    --sidebar-shadow: 2px 0 16px rgba(0, 0, 0, 0.05);
     --sidebar-accent: #fbbf24;
     --sidebar-item-radius: 12px;
 }
 
 body.dark-mode {
-    --sidebar-glass-bg: rgba(20, 20, 25, 0.75);
-    --sidebar-shadow: 10px 0 40px rgba(0, 0, 0, 0.2);
+    --sidebar-glass-bg: var(--nav-bg);
+    --sidebar-shadow: 2px 0 16px rgba(0, 0, 0, 0.2);
 }
 
 .sidebar {
     width: var(--sidebar-width);
     flex-shrink: 0;
     background: var(--sidebar-glass-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
@@ -65,11 +63,23 @@ body.dark-mode {
 }
 
 .sidebar--admin {
-    --sidebar-accent: #3b82f6; /* Professional blue for Admin */
+    --sidebar-accent: #2563eb; /* Darker blue for Admin light mode */
+    --accent-rgb: 37, 99, 235;
 }
 
 .sidebar--merchant {
-    --sidebar-accent: #fbbf24; /* Amber for Merchant */
+    --sidebar-accent: #d97706; /* Darker amber for Merchant light mode */
+    --accent-rgb: 217, 119, 6;
+}
+
+body.dark-mode .sidebar--admin {
+    --sidebar-accent: #3b82f6; /* Original blue for dark mode */
+    --accent-rgb: 59, 130, 246;
+}
+
+body.dark-mode .sidebar--merchant {
+    --sidebar-accent: #fbbf24; /* Original amber for dark mode */
+    --accent-rgb: 251, 191, 36;
 }
 
 /* Sidebar Overlay */
@@ -125,7 +135,11 @@ body.dark-mode {
     gap: 0.75rem;
     font-size: 1.3rem;
     font-weight: 700;
-    color: #fbbf24;
+    color: #d97706; /* Darker amber for light mode */
+}
+
+body.dark-mode .brand-logo--small {
+    color: #fbbf24; /* Bright amber for dark mode */
 }
 
 .sidebar-nav {
@@ -186,8 +200,7 @@ body.dark-mode {
     box-shadow: 2px 0 8px rgba(var(--accent-rgb, 251, 191, 36), 0.4);
 }
 
-.sidebar--admin .nav-item { --accent-rgb: 59, 130, 246; }
-.sidebar--merchant .nav-item { --accent-rgb: 251, 191, 36; }
+/* Removed redundant hardcoded accent variables since they override light mode defaults */
 
 .live-badge {
     margin-left: auto;
@@ -401,7 +414,7 @@ body.dark-mode {
     display: none;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    color: #fbbf24;
+    color: var(--sidebar-accent, #fbbf24);
     padding: 0.6rem;
     border-radius: 10px;
     cursor: pointer;
