@@ -247,3 +247,41 @@
     background: var(--card-bg);
     border-radius: 12px;
 }
+
+/* Save Address Checkbox */
+.save-address-checkbox-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 1rem;
+    background: rgba(251, 191, 36, 0.05);
+    border: 1px dashed rgba(251, 191, 36, 0.3);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+}
+
+.save-address-checkbox-container input[type="checkbox"] {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    accent-color: #fbbf24;
+    cursor: pointer;
+}
+
+.save-address-label {
+    cursor: pointer;
+}
+
+.save-address-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-color);
+    margin-bottom: 2px;
+}
+
+.save-address-desc {
+    font-size: 0.8rem;
+    color: var(--text-color-muted);
+}
+

@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Store, MapPin } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCart } from '../../contexts/CartContext'
 import { useToast } from '../../contexts/ToastContext'
@@ -23,24 +24,20 @@ export default function Checkout() {
 
     // Delivery Form State
     const [form, setForm] = useState({
-        fullName: '',
-        shopName: '',
-        addressLine1: '',
-        area: '',
-        city: '',
-        state: '',
-        pincode: '',
-        landmark: '',
-        phone: ''
+        fullName: '', shopName: '', addressLine1: '', area: '', city: '', state: '', pincode: '', landmark: '', phone: ''
     })
     const [errors, setErrors] = useState({})
 
+    // Address Persistence State
+    const [saveAsNewDefault, setSaveAsNewDefault] = useState(false)
+    const [hasInitialized, setHasInitialized] = useState(false)
+
     // Payment State
-    const [paymentMethod, setPaymentMethod] = useState('cod') // 'cod'
+    const [paymentMethod, setPaymentMethod] = useState('cod')
 
     // Initialize form with profile data
     useEffect(() => {
-        if (user && merchantProfile) {
+        if (!hasInitialized && user && merchantProfile) {
             setForm({
                 fullName: user.full_name || '',
                 shopName: merchantProfile.shop_name || '',
@@ -52,8 +49,29 @@ export default function Checkout() {
                 landmark: merchantProfile.landmark || '',
                 phone: user.phone || ''
             })
+            setHasInitialized(true)
         }
-    }, [user, merchantProfile])
+    }, [user, merchantProfile, hasInitialized])
+
+    const isFormChanged = useMemo(() => {
+        if (!user || !merchantProfile) return false;
+        return form.fullName !== (user.full_name || '') ||
+               form.shopName !== (merchantProfile.shop_name || '') ||
+               form.addressLine1 !== (merchantProfile.address_line1 || '') ||
+               form.area !== (merchantProfile.area || '') ||
+               form.city !== (merchantProfile.city || '') ||
+               form.state !== (merchantProfile.state || '') ||
+               form.pincode !== (merchantProfile.pincode || '') ||
+               form.landmark !== (merchantProfile.landmark || '') ||
+               form.phone !== (user.phone || '');
+    }, [form, user, merchantProfile])
+
+    useEffect(() => {
+        if (!isFormChanged) setSaveAsNewDefault(false)
+    }, [isFormChanged])
+
+
+
 
     // Redirect if cart is empty
     useEffect(() => {
@@ -61,6 +79,17 @@ export default function Checkout() {
             navigate('/dashboard/merchant/shop', { replace: true })
         }
     }, [items, navigate, loading])
+
+    const buildFullAddress = (f) => {
+        const parts = [
+            f.addressLine1.trim(),
+            f.area.trim(),
+            f.city.trim(),
+            f.state.trim() + (f.pincode.trim() ? ' - ' + f.pincode.trim() : ''),
+        ]
+        if (f.landmark.trim()) parts.push('Near ' + f.landmark.trim())
+        return parts.join(', ')
+    }
 
 
     const updateField = (field, value) => {
@@ -173,6 +202,22 @@ export default function Checkout() {
 
             if (rpcErr) throw rpcErr
 
+            // Persistence Logic
+            if (saveAsNewDefault && isFormChanged) {
+                const fullAddress = buildFullAddress(form);
+                await supabase.from('users').update({ full_name: form.fullName }).eq('id', user.id);
+                await supabase.from('merchants').update({
+                    shop_name: form.shopName,
+                    address_line1: form.addressLine1,
+                    area: form.area,
+                    city: form.city,
+                    state: form.state,
+                    pincode: form.pincode,
+                    landmark: form.landmark,
+                    shop_address: fullAddress
+                }).eq('id', merchantProfile.id);
+            }
+
             const successData = {
                 orderId: orderId,
                 items: [...items], // Copy items before clearing
@@ -227,9 +272,9 @@ export default function Checkout() {
                         <section className="checkout-section">
                             <div className="section-header">
                                 <div className="section-icon">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                                    <MapPin size={20} />
                                 </div>
-                                <h2>Delivery Details</h2>
+                                <h2>Delivery Address (Shop Address)</h2>
                                 <button
                                     type="button"
                                     className="btn-location"
@@ -237,7 +282,7 @@ export default function Checkout() {
                                     disabled={locating}
                                     style={{ marginLeft: 'auto' }}
                                 >
-                                    {locating ? <span className="btn-spinner btn-spinner--sm" /> : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2A10 10 0 1022 12 10 10 0 0012 2zm0 14a4 4 0 114-4 4 4 0 01-4 4z" /></svg>}
+                                    {locating ? <span className="btn-spinner btn-spinner--sm" /> : <MapPin size={14} />}
                                     Auto-fill Location
                                 </button>
                             </div>
@@ -290,6 +335,20 @@ export default function Checkout() {
                                     <label>Pincode <span className="req-star">*</span></label>
                                     <input type="text" maxLength={6} value={form.pincode} onChange={e => updateField('pincode', e.target.value.replace(/\D/g, ''))} className={`form-input ${errors.pincode ? 'input-error' : ''}`} placeholder="6-digit pincode" />
                                 </div>
+                                
+                                {isFormChanged && (
+                                    <label className="save-address-checkbox-container">
+                                        <input 
+                                            type="checkbox" 
+                                            checked={saveAsNewDefault} 
+                                            onChange={e => setSaveAsNewDefault(e.target.checked)} 
+                                        />
+                                        <div className="save-address-label">
+                                            <div className="save-address-title">Save these changes as my default shop address</div>
+                                            <div className="save-address-desc">Update your profile with these modified details for future orders.</div>
+                                        </div>
+                                    </label>
+                                )}
                             </div>
                         </section>
 

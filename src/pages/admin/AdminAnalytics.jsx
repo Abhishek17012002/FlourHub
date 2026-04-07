@@ -8,7 +8,7 @@ import {
 } from 'recharts'
 import {
     IndianRupee, ShoppingCart, Package, TrendingUp, TrendingDown,
-    BarChart2, Award, AlertTriangle, RefreshCw
+    BarChart2, Award, AlertTriangle
 } from 'lucide-react'
 import '../../styles/dashboard.css'
 
@@ -133,7 +133,6 @@ export default function AdminAnalytics() {
     const [catRevenue, setCatRevenue] = useState([])
     const [performance, setPerformance] = useState([])
     const [loading, setLoading] = useState(true)
-    const [lastRefreshed, setLastRefreshed] = useState(null)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
     // ── Fetch all analytics ────────────────────────────────────────────────────
@@ -172,7 +171,6 @@ export default function AdminAnalytics() {
             })
         }
 
-        setLastRefreshed(new Date())
         setLoading(false)
     }, [])
 
@@ -247,23 +245,9 @@ export default function AdminAnalytics() {
                     subtitle="Unified revenue insights across Products & Groceries · Accepted · Confirmed · Delivered orders"
                     onMenuClick={() => setIsSidebarOpen(true)}
                 >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div className="live-indicator">
-                            <span className="live-dot" />
-                            LIVE
-                        </div>
-                        <button
-                            onClick={fetchAll}
-                            title="Refresh"
-                            style={{
-                                background: 'rgba(255,255,255,0.04)', border: '1px solid var(--border-color)',
-                                borderRadius: 10, padding: '6px 10px', cursor: 'pointer', color: 'var(--text-color)',
-                                display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', fontWeight: 500,
-                            }}
-                        >
-                            <RefreshCw size={14} />
-                            {lastRefreshed ? fmtDate(lastRefreshed) : ''}
-                        </button>
+                    <div className="live-indicator">
+                        <span className="live-dot" />
+                        LIVE
                     </div>
                 </DashboardHeader>
 

@@ -1,5 +1,4 @@
 import React from 'react';
-import RefreshButton from './RefreshButton';
 import ThemeToggle from './ThemeToggle';
 
 export default function DashboardHeader({ title, subtitle, onMenuClick, showLive, children }) {
@@ -19,7 +18,6 @@ export default function DashboardHeader({ title, subtitle, onMenuClick, showLive
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 {showLive && <div className="live-indicator"><span className="live-dot" />Live</div>}
-                <RefreshButton />
                 <ThemeToggle />
                 {children}
             </div>

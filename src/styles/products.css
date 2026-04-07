@@ -17,38 +17,106 @@
 
 .search-bar:focus-within {
     border-color: rgba(251, 191, 36, 0.5);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1);
 }
 
 .search-bar svg {
     color: var(--text-color);
-    flex-shrink: 0;
+    opacity: 0.5;
 }
 
 .search-bar input {
     flex: 1;
     background: none;
     border: none;
+    color: var(--text-color);
+    font-size: 0.95rem;
     outline: none;
-    color: var(--text-color);
-    font-size: 0.9rem;
-}
-
-.search-bar input::placeholder {
-    color: var(--text-color);
 }
 
 .search-clear {
     background: none;
     border: none;
     color: var(--text-color);
-    font-size: 1.1rem;
+    opacity: 0.5;
     cursor: pointer;
-    padding: 0;
-    line-height: 1;
+    font-size: 1.25rem;
+    padding: 0 4px;
 }
 
 .search-clear:hover {
+    opacity: 1;
+}
+
+/* Category Tabs */
+.shop-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.category-tabs {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+}
+
+.cat-tab {
+    padding: 0.5rem 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
     color: var(--text-color);
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.cat-tab:hover {
+    border-color: #fbbf24;
+}
+
+.cat-tab--active {
+    background: rgba(251, 191, 36, 0.1);
+    border-color: #fbbf24;
+    color: #f59e0b;
+    font-weight: 600;
+}
+
+/* Grocery Variant Tabs */
+.grocery-variant-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.gv-tab {
+    padding: 0.25rem 0.5rem;
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-color);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.gv-tab:hover {
+    border-color: #fbbf24;
+}
+
+.gv-tab--active {
+    background: rgba(251, 191, 36, 0.1);
+    border-color: #fbbf24;
+    color: #f59e0b;
+}
+
+.gv-tab--oos {
+    opacity: 0.5;
+    text-decoration: line-through;
 }
 
 /* ---- Stats Grid Extended ---- */
@@ -1261,6 +1329,26 @@
     transform: translateY(0) scale(1);
 }
 
+.clear-cart-link {
+    background: transparent;
+    color: var(--text-color);
+    opacity: 0.5;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 0.2rem 0;
+    margin: 0 auto;
+    font-family: inherit;
+}
+
+.clear-cart-link:hover {
+    opacity: 0.8;
+    color: #ef4444;
+}
+
 .checkout-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -1986,4 +2074,182 @@
 
 .view-all-btn:hover {
     opacity: 0.75;
+}
+
+/* =========================================================================
+   DESKTOP VS MOBILE VISIBILITY
+   ========================================================================= */
+/* Hide mobile-specific elements on desktop by default */
+.product-header-mobile,
+.product-desc-mobile,
+.product-stock--mobile,
+.har-badge-mobile {
+    display: none;
+}
+
+/* =========================================================================
+   MOBILE OVERRIDES (< 600px) — Merchant Shop Refinement
+   ========================================================================= */
+@media (max-width: 600px) {
+    /* Refined Mobile Card Foundation */
+    .product-card {
+        background: #FFFCF5 !important; /* Soft cream tone matching image */
+        border: 1px solid rgba(217, 119, 6, 0.08) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.05) !important;
+        padding: 10px !important;
+        gap: 0 !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    /* Thumbnail Refinements */
+    .product-card .product-thumb-wrap {
+        height: 240px !important; /* Tall image matching reference */
+        border-radius: 8px !important;
+        margin-bottom: 0px !important;
+        box-shadow: none !important;
+    }
+
+    .har-badge-mobile {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(89, 74, 31, 0.9); /* Dark olive background */
+        backdrop-filter: blur(4px);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #FACC15; /* Gold text */
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        z-index: 2;
+        box-shadow: none;
+    }
+
+    /* Hide desktop elements */
+    .product-name--desktop,
+    .product-meta--desktop,
+    .product-stock--desktop {
+        display: none !important;
+    }
+
+    /* Mobile Header Row (Title & Price side-by-side) */
+    .product-header-mobile {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+        margin-bottom: 4px !important;
+    }
+
+    .product-header-mobile .product-name {
+        font-size: 1.05rem !important;
+        font-weight: 800 !important;
+        color: #1C1917 !important; /* Dark text */
+        line-height: 1.3 !important;
+        margin: 0 !important;
+    }
+
+    .product-price--mobile {
+        text-align: right !important;
+        background: transparent !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        color: #A16207 !important; /* Brownish gold price */
+        border: none !important;
+        white-space: nowrap;
+    }
+
+    .product-price--mobile .price-main {
+        font-size: 0.95rem !important;
+        font-weight: 800 !important;
+    }
+
+    .product-desc-mobile {
+        font-size: 0.8rem !important;
+        color: #78350F !important;
+        opacity: 0.7 !important;
+        margin-bottom: 8px !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Refined Stock Indicator */
+    .product-stock--mobile {
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        font-size: 0.65rem !important;
+        font-weight: 700 !important;
+        color: #78350F !important;
+        opacity: 0.6 !important;
+        margin-bottom: 4px !important;
+    }
+
+    .har-dot {
+        width: 5px;
+        height: 5px;
+        background: #22C55E;
+        border-radius: 50%;
+        box-shadow: none;
+    }
+
+    .har-dot--oos {
+        background: #EF4444;
+    }
+
+    .product-stock--mobile span {
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* Fix oversized Add to Cart button — display as single row */
+    .product-card .product-add-btn {
+        background: #E17A16 !important; /* Solid brown-orange per image */
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 0.7rem 1.2rem !important;
+        font-weight: 700 !important;
+        font-size: 0.9rem !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-direction: row !important;
+        gap: 8px !important;
+        margin-top: 8px !important;
+        box-shadow: none !important;
+        transition: transform 0.2s, background-color 0.2s !important;
+    }
+
+    .product-card .product-add-btn:active {
+        transform: scale(0.97);
+        background: #C2640B !important;
+    }
+
+    /* Card body spacing */
+    .product-card .product-card-body {
+        padding: 0.75rem 0.25rem 0.25rem 0.25rem !important;
+        gap: 0 !important;
+    }
+
+    .grocery-variant-tabs {
+        margin: 8px 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .gv-tab {
+        background: var(--bg-color) !important;
+        border: 1px solid var(--border-color) !important;
+    }
+
+    .gv-tab--active {
+        background: #FDE68A !important;
+        border-color: #D97706 !important;
+        color: #92400E !important;
+    }
 }

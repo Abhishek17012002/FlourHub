@@ -18,9 +18,7 @@ const MerchantAnalytics = lazy(() => import('./pages/admin/MerchantAnalytics'))
 const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'))
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'))
 const AdminStock = lazy(() => import('./pages/admin/AdminStock'))
-const AdminGroceries = lazy(() => import('./pages/admin/AdminGroceries'))
 const MerchantShop = lazy(() => import('./pages/merchant/MerchantShop'))
-const MerchantGroceries = lazy(() => import('./pages/merchant/MerchantGroceries'))
 const MerchantOrders = lazy(() => import('./pages/merchant/MerchantOrders'))
 const MerchantProfile = lazy(() => import('./pages/merchant/MerchantProfile'))
 const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'))
@@ -121,14 +119,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/dashboard/admin/groceries"
-          element={
-            <ProtectedRoute allowedRole="admin">
-              <AdminGroceries />
-            </ProtectedRoute>
-          }
-        />
 
         {/* Protected Merchant Routes */}
         <Route
@@ -136,14 +126,6 @@ function AppRoutes() {
           element={
             <ProtectedRoute allowedRole="merchant">
               <MerchantShop />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/merchant/groceries"
-          element={
-            <ProtectedRoute allowedRole="merchant">
-              <MerchantGroceries />
             </ProtectedRoute>
           }
         />

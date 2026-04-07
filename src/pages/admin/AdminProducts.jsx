@@ -3,16 +3,25 @@ import { supabase } from '../../lib/supabaseClient'
 import AdminSidebar from '../../components/AdminSidebar'
 import DashboardHeader from '../../components/DashboardHeader'
 import ProductFormModal from '../../components/ProductFormModal'
+import GroceryFormModal from '../../components/GroceryFormModal'
+import GroceryStockModal from '../../components/GroceryStockModal'
 import { logAdminAction } from '../../lib/activityLogger'
 import '../../styles/dashboard.css'
 import '../../styles/products.css'
 
 export default function AdminProducts() {
     const [products, setProducts] = useState([])
+    const [groceries, setGroceries] = useState([])
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
-    const [showModal, setShowModal] = useState(false)
-    const [editProduct, setEditProduct] = useState(null)
+    const [activeTab, setActiveTab] = useState('all') // 'all', 'flour', 'groceries'
+    
+    // Modals state
+    const [showProductModal, setShowProductModal] = useState(false)
+    const [showGroceryModal, setShowGroceryModal] = useState(false)
+    const [editItem, setEditItem] = useState(null)
+    const [stockModal, setStockModal] = useState({ open: false, variant: null })
+    
     const [deleting, setDeleting] = useState(null)
     const [toast, setToast] = useState(null)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -22,70 +31,98 @@ export default function AdminProducts() {
         setTimeout(() => setToast(null), 3500)
     }
 
-    const fetchProducts = useCallback(async () => {
+    const fetchData = useCallback(async () => {
         setLoading(true)
-        const { data, error } = await supabase
+        // Fetch Flour Products
+        const { data: flours, error: flourErr } = await supabase
             .from('products')
             .select('*')
             .order('created_at', { ascending: false })
-        if (!error) setProducts(data || [])
+        
+        // Fetch Groceries with variants
+        const { data: grocs, error: grocErr } = await supabase
+            .from('groceries')
+            .select('*, grocery_variants(*)')
+            .order('created_at', { ascending: false })
+
+        if (!flourErr) setProducts(flours || [])
+        if (!grocErr) setGroceries(grocs || [])
         setLoading(false)
     }, [])
 
-    useEffect(() => { fetchProducts() }, [fetchProducts])
+    useEffect(() => { fetchData() }, [fetchData])
 
     // Realtime sync
     useEffect(() => {
         const ch = supabase
-            .channel('admin-products-realtime')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, fetchProducts)
+            .channel('admin-products-unified')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, fetchData)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'groceries' }, fetchData)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'grocery_variants' }, fetchData)
             .subscribe()
         return () => supabase.removeChannel(ch)
-    }, [fetchProducts])
+    }, [fetchData])
 
-    const handleDelete = async (product) => {
-        if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return
-        setDeleting(product.id)
-        const { error } = await supabase
-            .from('products')
-            .update({ is_active: false })
-            .eq('id', product.id)
+    const handleDelete = async (item, type) => {
+        if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return
+        setDeleting(item.id)
+        
+        const table = type === 'flour' ? 'products' : 'groceries'
+        const { error } = await supabase.from(table).delete().eq('id', item.id)
+        
         setDeleting(null)
         if (error) { showToast(error.message, 'error'); return }
-        await logAdminAction('Delete Product', `Archived product: ${product.name}`)
-        showToast(`"${product.name}" removed`)
-        fetchProducts()
+        
+        await logAdminAction(`Delete ${type === 'flour' ? 'Product' : 'Grocery'}`, `Removed item: ${item.name}`)
+        showToast(`"${item.name}" removed`)
+        fetchData()
     }
 
-    const handleToggleActive = async (product) => {
-        const newStatus = !product.is_active
-        const { error } = await supabase.from('products').update({ is_active: newStatus }).eq('id', product.id)
+    const handleToggleActive = async (item, type) => {
+        const newStatus = !item.is_active
+        const table = type === 'flour' ? 'products' : 'groceries'
+        const { error } = await supabase.from(table).update({ is_active: newStatus }).eq('id', item.id)
+        
         if (!error) {
-            await logAdminAction('Toggle Product Status', `${newStatus ? 'Activated' : 'Deactivated'} product: ${product.name}`)
+            await logAdminAction('Toggle Status', `${newStatus ? 'Activated' : 'Deactivated'} ${type}: ${item.name}`)
+            fetchData()
         }
-        fetchProducts()
     }
 
-    const handleSaved = (savedProduct) => {
-        const wasEditing = !!editProduct
-        setShowModal(false)
-        setEditProduct(null)
+    const handleSaved = (savedItem, type) => {
+        setShowProductModal(false)
+        setShowGroceryModal(false)
+        setEditItem(null)
 
-        const actionLabel = wasEditing ? 'Edit Product' : 'Add Product'
-        const details = wasEditing
-            ? `Updated product details for: ${savedProduct?.name || 'Unknown'}`
-            : `Created new product: ${savedProduct?.name || 'Unknown'}`
-
-        logAdminAction(actionLabel, details)
-        showToast(wasEditing ? 'Product updated!' : 'Product added!')
-        fetchProducts()
+        const actionLabel = editItem ? `Edit ${type}` : `Add ${type}`
+        logAdminAction(actionLabel, `Processed item: ${savedItem?.name || 'Unknown'}`)
+        showToast(editItem ? 'Updated successfully!' : 'Added successfully!')
+        fetchData()
     }
-
-    const filtered = products.filter(p =>
-        p.name.toLowerCase().includes(search.toLowerCase())
-    )
 
     const formatPrice = (n) => `₹${Number(n).toLocaleString('en-IN')}`
+
+    // Merge for stats and list
+    const combined = [
+        ...products.map(p => ({ ...p, type: 'flour' })),
+        ...groceries.map(g => ({ ...g, type: 'grocery' }))
+    ]
+
+    const filtered = combined.filter(p => {
+        const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase())
+        if (activeTab === 'all') return matchesSearch
+        return matchesSearch && p.type === activeTab
+    })
+
+    // Consolidated Stats
+    const stats = {
+        total: combined.length,
+        active: combined.filter(c => c.is_active).length,
+        lowStock: products.filter(p => p.stock_kg < 10).length + 
+                  groceries.reduce((sum, g) => sum + (g.grocery_variants?.some(v => v.stock > 0 && v.stock < 10) ? 1 : 0), 0),
+        outOfStock: products.filter(p => p.stock_kg <= 0).length +
+                    groceries.reduce((sum, g) => sum + (g.grocery_variants?.every(v => v.stock <= 0) ? 1 : 0), 0)
+    }
 
     return (
         <div className="dashboard-layout">
@@ -96,192 +133,201 @@ export default function AdminProducts() {
             />
 
             <main className="dashboard-main">
-                {/* Topbar */}
                 <DashboardHeader
-                    title="Products"
-                    subtitle="Manage your flour product catalogue"
+                    title="Products & Groceries"
+                    subtitle="Manage your entire product catalogue from one place"
                     onMenuClick={() => setIsSidebarOpen(true)}
                 >
-                    <button className="btn-primary btn-primary--sm" onClick={() => { setEditProduct(null); setShowModal(true) }}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-                        </svg>
-                        Add Product
-                    </button>
+                    <div className="header-actions">
+                        <button className="btn-secondary btn-secondary--sm" onClick={() => { setEditItem(null); setShowGroceryModal(true) }}>
+                            + Add Grocery
+                        </button>
+                        <button className="btn-primary btn-primary--sm" onClick={() => { setEditItem(null); setShowProductModal(true) }}>
+                            + Add Flour
+                        </button>
+                    </div>
                 </DashboardHeader>
 
                 {/* Stats */}
                 <div className="stats-grid stats-grid--4">
                     <div className="stat-card">
-                        <div className="stat-icon stat-icon--blue">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
-                                <path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z" />
-                            </svg>
-                        </div>
-                        <div><div className="stat-num">{products.length}</div><div className="stat-label">Total Products</div></div>
+                        <div className="stat-num">{stats.total}</div>
+                        <div className="stat-label">Total Items</div>
                     </div>
                     <div className="stat-card">
-                        <div className="stat-icon stat-icon--green">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M22 11.08V12a10 10 0 11-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
-                            </svg>
-                        </div>
-                        <div><div className="stat-num">{products.filter(p => p.is_active).length}</div><div className="stat-label">Active</div></div>
+                        <div className="stat-num">{stats.active}</div>
+                        <div className="stat-label">Active</div>
                     </div>
                     <div className="stat-card">
-                        <div className="stat-icon stat-icon--amber">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                                <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
-                            </svg>
-                        </div>
-                        <div><div className="stat-num">{products.filter(p => p.stock_kg < 10).length}</div><div className="stat-label">Low Stock</div></div>
+                        <div className="stat-num color-amber">{stats.lowStock}</div>
+                        <div className="stat-label">Low Stock</div>
                     </div>
                     <div className="stat-card">
-                        <div className="stat-icon stat-icon--red">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <circle cx="12" cy="12" r="10" /><line x1="8" y1="12" x2="16" y2="12" />
-                            </svg>
-                        </div>
-                        <div><div className="stat-num">{products.filter(p => p.stock_kg <= 0).length}</div><div className="stat-label">Out of Stock</div></div>
+                        <div className="stat-num color-red">{stats.outOfStock}</div>
+                        <div className="stat-label">Out of Stock</div>
                     </div>
                 </div>
 
-                {/* Search */}
-                <div className="search-bar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    </svg>
-                    <input
-                        type="text"
-                        placeholder="Search products..."
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                    />
-                    {search && <button onClick={() => setSearch('')} className="search-clear">×</button>}
+                {/* Filters */}
+                <div className="admin-controls">
+                    <div className="admin-tabs">
+                        <button className={`admin-tab ${activeTab === 'all' ? 'admin-tab--active' : ''}`} onClick={() => setActiveTab('all')}>All</button>
+                        <button className={`admin-tab ${activeTab === 'flour' ? 'admin-tab--active' : ''}`} onClick={() => setActiveTab('flour')}>Flour</button>
+                        <button className={`admin-tab ${activeTab === 'grocery' ? 'admin-tab--active' : ''}`} onClick={() => setActiveTab('grocery')}>Groceries</button>
+                    </div>
+
+                    <div className="search-bar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input
+                            type="text"
+                            placeholder="Search catalogue..."
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                        />
+                    </div>
                 </div>
 
-                {/* Product Grid */}
+                {/* Content */}
                 {loading ? (
-                    <div className="table-loading"><div className="spinner" /><p>Loading products...</p></div>
+                    <div className="table-loading"><div className="spinner" /><p>Loading catalogue...</p></div>
                 ) : filtered.length === 0 ? (
                     <div className="table-empty">
                         <div className="empty-icon">📦</div>
-                        <p>{search ? 'No products match your search.' : 'No products yet.'}</p>
-                        {!search && <button className="btn-primary btn-primary--sm" onClick={() => setShowModal(true)}>Add First Product</button>}
+                        <p>{search ? 'No items match your search.' : 'Your catalogue is empty.'}</p>
                     </div>
                 ) : (
                     <div className="admin-product-grid">
-                        {filtered.map(product => (
-                            <div key={product.id} className={`admin-product-card ${!product.is_active ? 'admin-product-card--inactive' : ''}`}>
-                                {/* Thumbnail */}
-                                <div className="admin-thumb">
-                                    {product.thumbnail_url ? (
-                                        <img src={product.thumbnail_url} alt={product.name} loading="lazy" />
-                                    ) : (
-                                        <div className="thumb-placeholder">
-                                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                                                <rect x="3" y="3" width="18" height="18" rx="2" />
-                                                <circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
-                                            </svg>
-                                        </div>
-                                    )}
-                                    {/* Status badge */}
-                                    {!product.is_active && <div className="inactive-badge">Inactive</div>}
-                                    {product.stock_kg === 0 && product.is_active && <div className="out-of-stock-badge">Out of Stock</div>}
-                                    {product.stock_kg > 0 && product.stock_kg < 10 && product.is_active && (
-                                        <div className="low-stock-badge">Low Stock</div>
-                                    )}
-                                </div>
+                        {filtered.map(item => {
+                            const isFlour = item.type === 'flour'
+                            const primaryVar = !isFlour ? item.grocery_variants?.[0] : null
+                            const mainPrice = isFlour ? item.price : (primaryVar?.selling_price || 0)
+                            const priceSuffix = isFlour ? '/kg' : (primaryVar?.unit ? `/${primaryVar.unit}` : '')
+                            const packLabel = isFlour ? `Pack: ${item.weight_kg}kg` : (primaryVar ? `${primaryVar.name}` : '')
+                            
+                            const totalStock = isFlour ? item.stock_kg : item.grocery_variants?.reduce((s, v) => s + v.stock, 0) || 0
+                            const stockLabel = isFlour ? `${totalStock}kg` : `${totalStock} total`
+                            const isLow = isFlour ? item.stock_kg < 10 : item.grocery_variants?.some(v => v.stock > 0 && v.stock < 10)
+                            const isOOS = isFlour ? item.stock_kg <= 0 : item.grocery_variants?.every(v => v.stock <= 0)
 
-                                {/* Info */}
-                                <div className="admin-product-info">
-                                    <h3 className="admin-product-name">{product.name}</h3>
-                                    <div className="admin-product-meta">
-                                        <span className="price-tag">{formatPrice(product.price)}<span>/kg</span></span>
-                                        <span className="weight-tag">Pack: {product.weight_kg}kg</span>
-                                    </div>
-                                    <div className="stock-bar-wrap">
-                                        <div className="stock-label">
-                                            <span>Stock</span>
-                                            <span className={product.stock_kg < 10 ? 'stock-low' : ''}>{product.stock_kg}kg</span>
-                                        </div>
-                                        <div className="stock-bar">
-                                            <div
-                                                className={`stock-fill ${product.stock_kg < 10 ? 'stock-fill--low' : ''}`}
-                                                style={{ width: `${Math.min((product.stock_kg / 1000) * 100, 100)}%` }}
-                                            />
-                                        </div>
-                                    </div>
-                                    {product.description && (
-                                        <p className="admin-product-desc">{product.description}</p>
-                                    )}
-                                </div>
-
-                                {/* Actions */}
-                                <div className="admin-product-actions">
-                                    <button
-                                        className="action-btn action-btn--toggle"
-                                        onClick={() => handleToggleActive(product)}
-                                        title={product.is_active ? 'Deactivate' : 'Activate'}
-                                    >
-                                        {product.is_active ? (
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
-                                                <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19M1 1l22 22" />
-                                            </svg>
-                                        ) : (
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
-                                            </svg>
+                            return (
+                                <div key={item.id} className={`admin-product-card ${!item.is_active ? 'admin-product-card--inactive' : ''}`}>
+                                    <div className="admin-thumb">
+                                        {item.thumbnail_url ? <img src={item.thumbnail_url} alt={item.name} loading="lazy" /> : (
+                                            <div className="thumb-placeholder">{isFlour ? '🌾' : '📦'}</div>
                                         )}
-                                    </button>
-                                    <button
-                                        className="action-btn action-btn--edit"
-                                        onClick={() => { setEditProduct(product); setShowModal(true) }}
-                                    >
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                                            <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                        </svg>
-                                        Edit
-                                    </button>
-                                    <button
-                                        className="action-btn action-btn--delete"
-                                        onClick={() => handleDelete(product)}
-                                        disabled={deleting === product.id}
-                                    >
-                                        {deleting === product.id ? <span className="btn-spinner btn-spinner--sm" /> : (
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                <polyline points="3 6 5 6 21 6" />
-                                                <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" />
-                                            </svg>
-                                        )}
-                                        Delete
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                                        {!item.is_active && <div className="inactive-badge">Inactive</div>}
+                                        {isOOS && item.is_active && <div className="out-of-stock-badge">Out of Stock</div>}
+                                        {isLow && !isOOS && item.is_active && <div className="low-stock-badge">Low Stock</div>}
+                                        <div className="type-badge">{item.type}</div>
+                                    </div>
 
-                {/* Toast */}
-                {toast && (
-                    <div className={`page-toast ${toast.type === 'error' ? 'page-toast--error' : ''}`}>
-                        {toast.type !== 'error' ? '✅' : '❌'} {toast.msg}
+                                    <div className="admin-product-info">
+                                        <h3 className="admin-product-name">{item.name}</h3>
+                                        <div className="admin-product-meta">
+                                            <span className="price-tag">{formatPrice(mainPrice)}<span>{priceSuffix}</span></span>
+                                            {packLabel && <span className="weight-tag">{packLabel}</span>}
+                                        </div>
+                                        
+                                        <div className="stock-section">
+                                            <div className="stock-header">
+                                                <div className="stock-label">
+                                                    <span>Stock</span>
+                                                    <span className={isLow ? 'stock-low' : ''}>{stockLabel}</span>
+                                                </div>
+                                            </div>
+                                            
+                                            {/* Visual Progress Bar */}
+                                            <div className="stock-bar" style={{ marginTop: '6px' }}>
+                                                <div 
+                                                    className={`stock-fill ${isLow ? 'stock-fill--low' : ''}`} 
+                                                    style={{ width: `${Math.min(100, (totalStock / (isFlour ? 200 : 100)) * 100)}%` }} 
+                                                />
+                                            </div>
+
+                                            {/* Show variant status dots only if there are multiple variants */}
+                                            {!isFlour && item.grocery_variants?.length > 1 && (
+                                                <div className="variants-summary">
+                                                    {item.grocery_variants.map(v => (
+                                                        <span key={v.id} className={`v-dot ${v.stock <= 0 ? 'v-dot--oos' : v.stock < 10 ? 'v-dot--low' : ''}`} title={`${v.name}: ${v.stock} stock`} />
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="admin-product-actions">
+                                        <button className="action-btn action-btn--toggle" onClick={() => handleToggleActive(item, item.type)}>
+                                            {item.is_active ? 'Hide' : 'Show'}
+                                        </button>
+                                        <button className="action-btn action-btn--edit" onClick={() => {
+                                            setEditItem(item)
+                                            if (isFlour) setShowProductModal(true)
+                                            else setShowGroceryModal(true)
+                                        }}>Edit</button>
+                                        <button className="action-btn action-btn--delete" onClick={() => handleDelete(item, item.type)}>
+                                            Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            )
+                        })}
                     </div>
                 )}
             </main>
 
-            {/* Modal */}
-            {showModal && (
+            {/* Modals */}
+            {showProductModal && (
                 <ProductFormModal
-                    product={editProduct}
-                    onClose={() => { setShowModal(false); setEditProduct(null) }}
-                    onSaved={handleSaved}
+                    product={editItem}
+                    onClose={() => { setShowProductModal(false); setEditItem(null) }}
+                    onSaved={(data) => handleSaved(data, 'Flour')}
                 />
             )}
+            {showGroceryModal && (
+                <GroceryFormModal
+                    grocery={editItem}
+                    onClose={() => { setShowGroceryModal(false); setEditItem(null) }}
+                    onSaved={(data) => handleSaved(data, 'Grocery')}
+                />
+            )}
+            {stockModal.open && (
+                <GroceryStockModal
+                    variant={stockModal.variant}
+                    onClose={() => setStockModal({ open: false, variant: null })}
+                    onSaved={() => { setStockModal({ open: false, variant: null }); fetchData(); showToast('Stock updated'); }}
+                />
+            )}
+
+            {toast && <div className={`page-toast ${toast.type === 'error' ? 'page-toast--error' : ''}`}>{toast.msg}</div>}
+
+            <style>{`
+                .header-actions { display: flex; gap: 0.75rem; }
+                .admin-controls { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+                .admin-tabs { display: flex; gap: 0.5rem; }
+                .admin-tab { 
+                    padding: 0.5rem 1.25rem; border-radius: 8px; border: 1px solid var(--border-color); 
+                    background: var(--card-bg); color: var(--text-color); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+                }
+                .admin-tab--active { background: #fbbf24; color: #000; border-color: #fbbf24; }
+                
+                .type-badge {
+                    position: absolute; top: 10px; left: 10px; padding: 4px 8px; border-radius: 4px;
+                    background: rgba(0,0,0,0.6); color: #fff; font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+                }
+                
+                .variants-summary { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+                .v-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+                .v-dot--low { background: #f59e0b; }
+                .v-dot--oos { background: #ef4444; }
+                
+                .stock-section { margin-top: 10px; min-height: 48px; border-top: 1px solid rgba(255,255,255,0.03); padding-top: 8px; }
+                .stock-header { display: flex; flex-direction: column; gap: 2px; }
+                
+                .color-amber { color: #fbbf24; }
+                .color-red { color: #f87171; }
+            `}</style>
         </div>
     )
 }
