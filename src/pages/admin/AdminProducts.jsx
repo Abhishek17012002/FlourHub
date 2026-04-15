@@ -23,6 +23,7 @@ export default function AdminProducts() {
     const [stockModal, setStockModal] = useState({ open: false, variant: null })
     
     const [deleting, setDeleting] = useState(null)
+    const [adBusyId, setAdBusyId] = useState(null)
     const [toast, setToast] = useState(null)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
@@ -81,12 +82,49 @@ export default function AdminProducts() {
     const handleToggleActive = async (item, type) => {
         const newStatus = !item.is_active
         const table = type === 'flour' ? 'products' : 'groceries'
-        const { error } = await supabase.from(table).update({ is_active: newStatus }).eq('id', item.id)
+        const payload = newStatus ? { is_active: true } : { is_active: false, is_advertised: false }
+        const { error } = await supabase.from(table).update(payload).eq('id', item.id)
         
         if (!error) {
             await logAdminAction('Toggle Status', `${newStatus ? 'Activated' : 'Deactivated'} ${type}: ${item.name}`)
             fetchData()
+        } else {
+            showToast(error.message, 'error')
         }
+    }
+
+    const handleToggleAdvertised = async (item, type) => {
+        if (!item.is_active || adBusyId) return
+        const newValue = !item.is_advertised
+        const prevValue = !!item.is_advertised
+        const table = type === 'flour' ? 'products' : 'groceries'
+
+        setAdBusyId(item.id)
+        if (type === 'flour') {
+            setProducts((ps) => ps.map((p) => (p.id === item.id ? { ...p, is_advertised: newValue } : p)))
+        } else {
+            setGroceries((gs) => gs.map((g) => (g.id === item.id ? { ...g, is_advertised: newValue } : g)))
+        }
+
+        const { error } = await supabase
+            .from(table)
+            .update({ is_advertised: newValue })
+            .eq('id', item.id)
+
+        setAdBusyId(null)
+
+        if (error) {
+            if (type === 'flour') {
+                setProducts((ps) => ps.map((p) => (p.id === item.id ? { ...p, is_advertised: prevValue } : p)))
+            } else {
+                setGroceries((gs) => gs.map((g) => (g.id === item.id ? { ...g, is_advertised: prevValue } : g)))
+            }
+            showToast(error.message, 'error')
+            return
+        }
+
+        await logAdminAction('Toggle Advertisement', `${newValue ? 'Advertised' : 'Un-advertised'} ${type}: ${item.name}`)
+        showToast(newValue ? 'Homepage ad ON' : 'Homepage ad OFF')
     }
 
     const handleSaved = (savedItem, type) => {
@@ -258,6 +296,15 @@ export default function AdminProducts() {
                                     </div>
 
                                     <div className="admin-product-actions">
+                                         <button 
+                                            className={`action-btn action-btn--ad ${item.is_advertised ? 'action-btn--ad-on' : ''}`}
+                                            onClick={() => handleToggleAdvertised(item, item.type)}
+                                            disabled={!item.is_active || adBusyId === item.id}
+                                            title={!item.is_active ? 'Activate item to advertise' : (item.is_advertised ? 'Remove from homepage ads' : 'Show on homepage ads')}
+                                        >
+                                            <span className={`ad-dot ${item.is_advertised ? 'ad-dot--on' : ''}`}></span>
+                                            {item.is_advertised ? 'Ad ON' : 'Ad OFF'}
+                                        </button>
                                         <button className="action-btn action-btn--toggle" onClick={() => handleToggleActive(item, item.type)}>
                                             {item.is_active ? 'Hide' : 'Show'}
                                         </button>

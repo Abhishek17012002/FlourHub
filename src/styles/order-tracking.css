@@ -1,0 +1,950 @@
+/* ============================================
+   Order Tracking — Premium UI
+   Light + Dark Mode · Animations · Responsive
+   ============================================ */
+
+/* ---------- page wrapper ---------- */
+.ot-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f4f8 0%, #f8fafc 40%, #eef2ff 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+  animation: otFadeIn 0.6s ease both;
+}
+
+body.dark-mode .ot-page {
+  background: linear-gradient(135deg, #0f1117 0%, #151820 40%, #131625 100%);
+}
+
+/* ---------- back button ---------- */
+.ot-back {
+  position: fixed;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-color);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.ot-back:hover {
+  background: rgba(255,255,255,0.95);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  transform: translateX(-2px);
+}
+
+body.dark-mode .ot-back {
+  background: rgba(30,30,40,0.7);
+  border-color: rgba(255,255,255,0.08);
+}
+
+body.dark-mode .ot-back:hover {
+  background: rgba(40,40,55,0.95);
+}
+
+/* ---------- card ---------- */
+.ot-card {
+  width: 100%;
+  max-width: 680px;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 20px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow:
+    0 4px 6px -1px rgba(0,0,0,0.04),
+    0 12px 24px -4px rgba(0,0,0,0.06),
+    0 0 0 1px rgba(255,255,255,0.5) inset;
+  transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94),
+              box-shadow 0.35s ease;
+  animation: otSlideUp 0.5s 0.15s ease both;
+}
+
+.ot-card:hover {
+  transform: translateY(-4px) scale(1.005);
+  box-shadow:
+    0 8px 16px -4px rgba(0,0,0,0.08),
+    0 24px 48px -8px rgba(0,0,0,0.1),
+    0 0 0 1px rgba(255,255,255,0.6) inset;
+}
+
+body.dark-mode .ot-card {
+  background: rgba(24,26,35,0.85);
+  border-color: rgba(255,255,255,0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0,0,0,0.3),
+    0 12px 24px -4px rgba(0,0,0,0.4),
+    0 0 0 1px rgba(255,255,255,0.04) inset;
+}
+
+body.dark-mode .ot-card:hover {
+  box-shadow:
+    0 8px 16px -4px rgba(0,0,0,0.4),
+    0 24px 48px -8px rgba(0,0,0,0.5),
+    0 0 0 1px rgba(255,255,255,0.06) inset;
+}
+
+/* ---------- card header ---------- */
+.ot-header {
+  padding: 1.5rem 1.75rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.ot-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ot-order-id {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #6366f1;
+  opacity: 0.9;
+}
+
+body.dark-mode .ot-order-id {
+  color: #a5b4fc;
+}
+
+.ot-product-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-color);
+  line-height: 1.3;
+}
+
+.ot-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.ot-header-price {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--price-color);
+  letter-spacing: -0.02em;
+}
+
+.ot-header-date {
+  font-size: 0.75rem;
+  color: var(--text-color);
+  opacity: 0.5;
+  white-space: nowrap;
+}
+
+/* ---------- status badge ---------- */
+.ot-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  letter-spacing: 0.03em;
+  animation: otPulse 2.5s ease-in-out infinite;
+}
+
+.ot-badge--pending {
+  background: rgba(245,158,11,0.12);
+  color: #d97706;
+  border: 1px solid rgba(245,158,11,0.2);
+}
+
+.ot-badge--confirmed {
+  background: rgba(99,102,241,0.1);
+  color: #6366f1;
+  border: 1px solid rgba(99,102,241,0.18);
+}
+
+.ot-badge--delivered {
+  background: rgba(34,197,94,0.1);
+  color: #16a34a;
+  border: 1px solid rgba(34,197,94,0.18);
+  animation: none;
+}
+
+.ot-badge--cancelled {
+  background: rgba(239,68,68,0.1);
+  color: #dc2626;
+  border: 1px solid rgba(239,68,68,0.18);
+  animation: none;
+}
+
+body.dark-mode .ot-badge--pending {
+  background: rgba(245,158,11,0.15);
+  color: #fbbf24;
+  border-color: rgba(245,158,11,0.25);
+}
+
+body.dark-mode .ot-badge--confirmed {
+  background: rgba(129,140,248,0.14);
+  color: #a5b4fc;
+  border-color: rgba(129,140,248,0.22);
+}
+
+body.dark-mode .ot-badge--delivered {
+  background: rgba(34,197,94,0.14);
+  color: #4ade80;
+  border-color: rgba(34,197,94,0.22);
+}
+
+body.dark-mode .ot-badge--cancelled {
+  background: rgba(239,68,68,0.14);
+  color: #f87171;
+  border-color: rgba(239,68,68,0.22);
+}
+
+.ot-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------- progress tracker section ---------- */
+.ot-progress-section {
+  margin: 0 1.75rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+  background: rgba(248,250,252,0.6);
+  border: 1px solid rgba(0,0,0,0.04);
+  border-radius: 16px;
+  animation: otSlideUp 0.5s 0.35s ease both;
+}
+
+body.dark-mode .ot-progress-section {
+  background: rgba(15,17,25,0.5);
+  border-color: rgba(255,255,255,0.04);
+}
+
+/* --- steps layout --- */
+.ot-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  padding: 0 0.25rem;
+}
+
+/* --- connecting line (background) --- */
+.ot-line-bg {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  right: 22px;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  z-index: 0;
+}
+
+body.dark-mode .ot-line-bg {
+  background: rgba(255,255,255,0.08);
+}
+
+/* --- connecting line (fill, animated) --- */
+.ot-line-fill {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  height: 4px;
+  border-radius: 4px;
+  z-index: 1;
+  transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  width: 0%;
+}
+
+.ot-line-fill--1 {
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.ot-line-fill--2 {
+  width: 50%;
+  background: linear-gradient(90deg, #f59e0b, #93A7D8, #6366f1);
+}
+
+.ot-line-fill--3 {
+  width: 100%;
+  background: linear-gradient(90deg, #f59e0b, #6366f1, #22c55e);
+}
+
+/* --- each step --- */
+.ot-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  max-width: 120px;
+}
+
+/* --- step circle --- */
+.ot-step-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #e2e8f0;
+  background: #fff;
+  color: #94a3b8;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+
+body.dark-mode .ot-step-circle {
+  border-color: rgba(255,255,255,0.1);
+  background: #1e2030;
+  color: rgba(255,255,255,0.25);
+}
+
+.ot-step--completed .ot-step-circle {
+  border-color: transparent;
+  color: #fff;
+}
+
+.ot-step--pending.ot-step--completed .ot-step-circle {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  box-shadow: 0 4px 14px rgba(245,158,11,0.35);
+}
+
+.ot-step--confirmed.ot-step--completed .ot-step-circle {
+  background: linear-gradient(135deg, #6366f1, #818cf8);
+  box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+}
+
+.ot-step--delivered.ot-step--completed .ot-step-circle {
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  box-shadow: 0 4px 14px rgba(34,197,94,0.35);
+}
+
+/* glow for active step */
+.ot-step--active .ot-step-circle {
+  animation: otGlow 2s ease-in-out infinite;
+}
+
+.ot-step--pending.ot-step--active .ot-step-circle {
+  border-color: #f59e0b;
+  color: #f59e0b;
+  box-shadow: 0 0 0 6px rgba(245,158,11,0.12);
+}
+
+.ot-step--confirmed.ot-step--active .ot-step-circle {
+  border-color: #6366f1;
+  color: #6366f1;
+  box-shadow: 0 0 0 6px rgba(99,102,241,0.12);
+}
+
+.ot-step--delivered.ot-step--active .ot-step-circle {
+  border-color: #22c55e;
+  color: #22c55e;
+  box-shadow: 0 0 0 6px rgba(34,197,94,0.12);
+}
+
+body.dark-mode .ot-step--pending.ot-step--active .ot-step-circle {
+  border-color: #fbbf24;
+  color: #fbbf24;
+  box-shadow: 0 0 0 6px rgba(251,191,36,0.15);
+}
+
+body.dark-mode .ot-step--confirmed.ot-step--active .ot-step-circle {
+  border-color: #818cf8;
+  color: #818cf8;
+  box-shadow: 0 0 0 6px rgba(129,140,248,0.15);
+}
+
+body.dark-mode .ot-step--delivered.ot-step--active .ot-step-circle {
+  border-color: #4ade80;
+  color: #4ade80;
+  box-shadow: 0 0 0 6px rgba(74,222,128,0.15);
+}
+
+/* checkmark SVG inside completed circle */
+.ot-check-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ot-check-path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: otDrawCheck 0.5s 0.6s ease forwards;
+}
+
+/* step number (for incomplete steps) */
+.ot-step-num {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* step label */
+.ot-step-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-align: center;
+  transition: color 0.3s ease;
+}
+
+.ot-step--completed .ot-step-label,
+.ot-step--active .ot-step-label {
+  color: var(--text-color);
+}
+
+/* step timestamp */
+.ot-step-time {
+  font-size: 0.68rem;
+  color: var(--text-color);
+  opacity: 0.45;
+  text-align: center;
+}
+
+/* microcopy */
+.ot-microcopy {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-color);
+  opacity: 0.6;
+  font-style: italic;
+}
+
+/* ---------- product details section ---------- */
+.ot-product-section {
+  padding: 1.5rem 1.75rem;
+  animation: otSlideUp 0.5s 0.5s ease both;
+}
+
+.ot-product-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+body.dark-mode .ot-product-row {
+  border-bottom-color: rgba(255,255,255,0.06);
+}
+
+.ot-product-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #f1f5f9;
+  border: 1px solid rgba(0,0,0,0.06);
+  flex-shrink: 0;
+}
+
+body.dark-mode .ot-product-img {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.06);
+}
+
+.ot-product-img-placeholder {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  flex-shrink: 0;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+body.dark-mode .ot-product-img-placeholder {
+  background: linear-gradient(135deg, #1e2030, #252838);
+  color: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.06);
+}
+
+.ot-product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ot-product-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-color);
+  margin-bottom: 0.2rem;
+  line-height: 1.3;
+}
+
+.ot-product-meta {
+  font-size: 0.8rem;
+  color: var(--text-color);
+  opacity: 0.5;
+}
+
+.ot-product-price {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--price-color);
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- total row ---------- */
+.ot-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.75rem;
+  animation: otSlideUp 0.5s 0.6s ease both;
+}
+
+.ot-total-label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-color);
+  opacity: 0.7;
+}
+
+.ot-total-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--price-color);
+  letter-spacing: -0.02em;
+}
+
+/* ---------- cancel button ---------- */
+.ot-actions {
+  padding: 0.5rem 1.75rem 1.75rem;
+  animation: otSlideUp 0.5s 0.7s ease both;
+}
+
+.ot-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 999px;
+  border: none;
+  background: rgba(239,68,68,0.08);
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.ot-cancel-btn:hover {
+  background: rgba(239,68,68,0.15);
+  box-shadow: 0 4px 16px rgba(239,68,68,0.12);
+  transform: translateY(-1px);
+}
+
+.ot-cancel-btn:active {
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+.ot-cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+body.dark-mode .ot-cancel-btn {
+  background: rgba(239,68,68,0.12);
+  color: #f87171;
+}
+
+body.dark-mode .ot-cancel-btn:hover {
+  background: rgba(239,68,68,0.2);
+  box-shadow: 0 4px 16px rgba(239,68,68,0.15);
+}
+
+/* ripple */
+.ot-cancel-btn .ot-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(239,68,68,0.25);
+  transform: scale(0);
+  animation: otRipple 0.6s linear;
+  pointer-events: none;
+}
+
+/* ---------- delivered celebration ---------- */
+.ot-celebration {
+  text-align: center;
+  padding: 0.5rem 1.75rem 1.75rem;
+  animation: otSlideUp 0.5s 0.7s ease both;
+}
+
+.ot-celebration-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  margin-bottom: 0.75rem;
+  animation: otPopIn 0.6s 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  box-shadow: 0 6px 20px rgba(34,197,94,0.3);
+}
+
+.ot-celebration-icon svg {
+  color: #fff;
+}
+
+.ot-celebration-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #16a34a;
+}
+
+body.dark-mode .ot-celebration-text {
+  color: #4ade80;
+}
+
+/* ---------- multiple items list ---------- */
+.ot-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ot-item-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+
+.ot-item-row:last-child {
+  border-bottom: none;
+}
+
+body.dark-mode .ot-item-row {
+  border-bottom-color: rgba(255,255,255,0.04);
+}
+
+.ot-divider {
+  height: 1px;
+  background: rgba(0,0,0,0.05);
+  margin: 0 1.75rem;
+}
+
+body.dark-mode .ot-divider {
+  background: rgba(255,255,255,0.06);
+}
+
+/* ============================================
+   Skeleton Loader
+   ============================================ */
+.ot-skeleton-card {
+  width: 100%;
+  max-width: 680px;
+  border-radius: 20px;
+  padding: 1.75rem;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04), 0 12px 24px -4px rgba(0,0,0,0.06);
+  animation: otFadeIn 0.4s ease both;
+}
+
+body.dark-mode .ot-skeleton-card {
+  background: rgba(24,26,35,0.85);
+  border-color: rgba(255,255,255,0.06);
+}
+
+.ot-skel {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 40%, #e2e8f0 100%);
+  background-size: 300% 100%;
+  animation: otShimmer 1.8s ease-in-out infinite;
+}
+
+body.dark-mode .ot-skel {
+  background: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.1) 40%, rgba(255,255,255,0.06) 100%);
+  background-size: 300% 100%;
+}
+
+.ot-skel--header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.ot-skel-line {
+  height: 14px;
+  border-radius: 6px;
+}
+
+.ot-skel-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.ot-skel--progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 2rem 0;
+  padding: 0 1rem;
+}
+
+.ot-skel--product {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(0,0,0,0.05);
+}
+
+body.dark-mode .ot-skel--product {
+  border-top-color: rgba(255,255,255,0.05);
+}
+
+.ot-skel-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+}
+
+/* ============================================
+   Cancelled overlay
+   ============================================ */
+.ot-cancelled-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 1.75rem 1.25rem;
+  padding: 0.85rem 1.15rem;
+  background: rgba(239,68,68,0.06);
+  border: 1px solid rgba(239,68,68,0.12);
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #dc2626;
+}
+
+body.dark-mode .ot-cancelled-notice {
+  background: rgba(239,68,68,0.1);
+  border-color: rgba(239,68,68,0.18);
+  color: #f87171;
+}
+
+/* ============================================
+   Keyframes
+   ============================================ */
+@keyframes otFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes otSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes otPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.65; }
+}
+
+@keyframes otGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 6px rgba(99,102,241,0.08);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(99,102,241,0.14);
+  }
+}
+
+@keyframes otDrawCheck {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes otRipple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@keyframes otPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-15deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes otShimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* ============================================
+   Responsive (mobile ≤ 600px)
+   ============================================ */
+@media (max-width: 600px) {
+  .ot-page {
+    padding: 1rem 0.5rem 3rem;
+    align-items: flex-start;
+  }
+
+  .ot-back {
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .ot-card {
+    border-radius: 16px;
+  }
+
+  .ot-header {
+    padding: 1.25rem 1.25rem 1rem;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ot-header-right {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .ot-header-price {
+    font-size: 1.2rem;
+  }
+
+  .ot-product-title {
+    font-size: 1.05rem;
+  }
+
+  .ot-progress-section {
+    margin: 0 1rem;
+    padding: 1.25rem 1rem 1.25rem;
+  }
+
+  .ot-step-circle {
+    width: 38px;
+    height: 38px;
+  }
+
+  .ot-step-label {
+    font-size: 0.7rem;
+  }
+
+  .ot-step-time {
+    font-size: 0.62rem;
+  }
+
+  .ot-line-bg,
+  .ot-line-fill {
+    top: 19px;
+    left: 19px;
+    right: 19px;
+    height: 3px;
+  }
+
+  .ot-check-svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .ot-product-section {
+    padding: 1.25rem;
+  }
+
+  .ot-product-img,
+  .ot-product-img-placeholder {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+
+  .ot-product-name {
+    font-size: 0.88rem;
+  }
+
+  .ot-product-price {
+    font-size: 1rem;
+  }
+
+  .ot-total-row {
+    padding: 1rem 1.25rem;
+  }
+
+  .ot-actions,
+  .ot-celebration {
+    padding: 0.5rem 1.25rem 1.5rem;
+  }
+
+  .ot-cancelled-notice {
+    margin: 0 1rem 1rem;
+  }
+
+  .ot-microcopy {
+    font-size: 0.76rem;
+  }
+}
+
+/* ============================================
+   Spinner inline
+   ============================================ */
+.ot-btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(239,68,68,0.2);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: globalSpin 0.7s linear infinite;
+}

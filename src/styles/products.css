@@ -365,6 +365,67 @@
     color: var(--text-color);
 }
 
+.action-btn--ad {
+    background: var(--bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    flex: 0 0 auto;
+    padding: 0.45rem 0.6rem;
+    opacity: 0.65;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.action-btn--ad:hover:not(:disabled) {
+    opacity: 1;
+    background: var(--card-bg);
+    border-color: #fbbf24;
+    color: #fbbf24;
+    transform: translateY(-1px);
+}
+
+.action-btn--ad-on {
+    background: rgba(16, 185, 129, 0.1) !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+    color: #059669 !important; /* Darker green for light mode */
+    opacity: 1 !important;
+    font-weight: 600;
+}
+
+body.dark-mode .action-btn--ad-on {
+    background: rgba(52, 211, 153, 0.15) !important;
+    border-color: rgba(52, 211, 153, 0.4) !important;
+    color: #34d399 !important; /* Brighter green for dark mode */
+}
+
+.action-btn--ad-on:hover:not(:disabled) {
+    background: rgba(16, 185, 129, 0.15) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+}
+
+body.dark-mode .action-btn--ad-on:hover:not(:disabled) {
+    background: rgba(52, 211, 153, 0.2) !important;
+    box-shadow: 0 4px 12px rgba(52, 211, 153, 0.15);
+}
+
+.ad-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6b7280;
+    transition: all 0.2s;
+}
+
+.ad-dot--on {
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+}
+
+body.dark-mode .ad-dot--on {
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+}
+
 .action-btn--edit {
     background: rgba(59, 130, 246, 0.1);
     color: #60a5fa;
@@ -1864,6 +1925,18 @@
 
 .status-action-btn--deliver:hover {
     background: rgba(59, 130, 246, 0.22);
+}
+
+.status-action-btn--track {
+    background: rgba(99, 102, 241, 0.1);
+    color: #818cf8;
+    border-color: rgba(99, 102, 241, 0.18);
+}
+
+.status-action-btn--track:hover {
+    background: rgba(99, 102, 241, 0.2);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 12px rgba(99, 102, 241, 0.15);
 }
 
 /* Order Timeline */

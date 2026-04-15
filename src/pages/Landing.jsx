@@ -1,14 +1,50 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from '../components/Logo'
+import AdSlider from '../components/AdSlider'
+import { fetchAdvertisedProducts, subscribeAdvertisedProducts } from '../lib/advertisedProducts'
 import '../styles/landing.css'
 
 export default function Landing() {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
+    const [adProducts, setAdProducts] = useState([])
+    const [adLoading, setAdLoading] = useState(true)
+    const [adError, setAdError] = useState(null)
 
     useEffect(() => {
         document.body.classList.add('landing-page')
         return () => document.body.classList.remove('landing-page')
+    }, [])
+
+    useEffect(() => {
+        let cancelled = false
+
+        async function loadAds(isInitial) {
+            if (isInitial) {
+                setAdLoading(true)
+                setAdError(null)
+            }
+            const { data, error } = await fetchAdvertisedProducts(5)
+            if (cancelled) return
+            if (error) {
+                if (isInitial) {
+                    setAdError(error.message || 'Could not load featured products')
+                    setAdProducts([])
+                }
+            } else {
+                setAdError(null)
+                setAdProducts(data)
+            }
+            if (isInitial) setAdLoading(false)
+        }
+
+        loadAds(true)
+        const unsub = subscribeAdvertisedProducts(() => loadAds(false))
+
+        return () => {
+            cancelled = true
+            unsub()
+        }
     }, [])
 
     return (
@@ -50,6 +86,8 @@ export default function Landing() {
                     <Link to="/signup" className="btn-landing-primary">Get Started</Link>
                 </div>
             </nav>
+
+            <AdSlider products={adProducts} loading={adLoading} error={adError} />
 
             {/* Hero Section */}
             <section className="landing-hero">

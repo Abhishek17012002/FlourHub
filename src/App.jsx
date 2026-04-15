@@ -12,6 +12,7 @@ import MerchantSignup from './pages/MerchantSignup'
 import AdminLogin from './pages/AdminLogin'
 
 // Dashboard pages (lazy)
+const ProductPublic = lazy(() => import('./pages/ProductPublic'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
 const AdminAnalytics = lazy(() => import('./pages/admin/AdminAnalytics'))
 const MerchantAnalytics = lazy(() => import('./pages/admin/MerchantAnalytics'))
@@ -23,6 +24,7 @@ const MerchantOrders = lazy(() => import('./pages/merchant/MerchantOrders'))
 const MerchantProfile = lazy(() => import('./pages/merchant/MerchantProfile'))
 const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'))
 const Checkout = lazy(() => import('./pages/merchant/Checkout'))
+const OrderTracking = lazy(() => import('./pages/merchant/OrderTracking'))
 
 const PageLoader = () => (
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#0a0a0f' }}>
@@ -69,6 +71,7 @@ function AppRoutes() {
               : <AdminLogin />
           }
         />
+        <Route path="/product/:id" element={<ProductPublic />} />
 
         {/* Protected Admin Routes */}
         <Route
@@ -150,6 +153,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute allowedRole="merchant">
               <Checkout />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/merchant/orders/:orderId"
+          element={
+            <ProtectedRoute allowedRole="merchant">
+              <OrderTracking />
             </ProtectedRoute>
           }
         />
